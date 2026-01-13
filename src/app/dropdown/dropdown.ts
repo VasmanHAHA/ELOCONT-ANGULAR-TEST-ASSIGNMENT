@@ -146,12 +146,12 @@ export class Dropdown<T extends DropdownItem = DropdownItem> {
     untracked(() => this.change.emit(outputValue));
   });
 
-  protected onKeyDown(event: KeyboardEvent): void {
-
+protected onKeyDown(event: KeyboardEvent): void {
     if (event.key === 'Tab') {
       if (this.store.isOpen() && this.dismissable()) {
         this.dropdownElement()?.nativeElement.focus();
         this.store.isOpen.set(false);
+        this.store.focusedKey.set(null);
       }
 
       return;
@@ -163,7 +163,7 @@ export class Dropdown<T extends DropdownItem = DropdownItem> {
       return;
     }
 
-    if (event.key === ' ' && this.store.isSearchFocused()) {
+    if (event.key === ' ' && this.store.isOpen() && this.store.isSearchFocused()) {
       return;
     }
 
