@@ -104,11 +104,12 @@ export class Dropdown<T extends DropdownItem = DropdownItem> {
 
   private itemsSyncEffect = effect(() => {
     const incomingItems = this.items();
-    const itemsWithDisabledCascade = this.processor.getTreeWithDisabledInfo(incomingItems, false);
+    untracked(() => this.store.rawItems.set(incomingItems));
+    
+    const workableCopy = this.processor.createWorkableCopy(incomingItems);
+    const itemsWithDisabledCascade = this.processor.getTreeWithDisabledInfo(workableCopy, false);
     const currentItemsInStore = untracked(() => this.store.items());
-
     const finalizedTree = this.getFinalizedTreeState(itemsWithDisabledCascade, currentItemsInStore);
-
     this.store.items.set(finalizedTree);
   });
 
@@ -229,17 +230,16 @@ export class Dropdown<T extends DropdownItem = DropdownItem> {
   }
 
   private getFormattedOutput(selected: T[]): T | T[] | null {
+    const rawItems = this.store.rawItems();
+    const originalSelection = selected
+      .map(item => this.processor.findOriginalByValue(rawItems, item.value))
+      .filter((i): i is T => !!i);
+
     if (this.multipleSelect()) {
-      return selected.map((item) => this.processor.purgeInternalProps(item));
+      return originalSelection;
     }
 
-    const firstSelectedItem = selected[0];
-
-    if (firstSelectedItem) {
-      return this.processor.purgeInternalProps(firstSelectedItem);
-    }
-
-    return null;
+    return originalSelection[0] || null;
   }
 
   private handleOpenedDropdownNavigation(key: string): void {

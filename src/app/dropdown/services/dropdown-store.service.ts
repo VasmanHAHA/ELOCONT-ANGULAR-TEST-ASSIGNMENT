@@ -5,6 +5,8 @@ export const SEARCH_KEY = 'SEARCH_INPUT';
 
 @Injectable()
 export class DropdownStore<T extends DropdownItem = DropdownItem> {
+  public readonly rawItems = signal<T[]>([]);
+  
   public readonly items = signal<T[]>([]);
   public readonly multiple = signal(false);
   public readonly placeholder = signal('Выберите элемент');

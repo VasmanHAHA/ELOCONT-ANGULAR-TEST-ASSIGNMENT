@@ -3,6 +3,35 @@ import { DropdownItem } from '../models/dropdown-item';
 
 @Injectable()
 export class DropdownProcessor {
+  public createWorkableCopy<T extends DropdownItem>(items: T[]): T[] {
+    return items.map(
+      (item) =>
+        ({
+          label: item.label,
+          value: item.value,
+          isDisabled: item.isDisabled,
+          isExpanded: item.isExpanded,
+          isSelected: item.isSelected,
+          items: item.items ? this.createWorkableCopy(item.items as T[]) : undefined,
+        } as T)
+    );
+  }
+
+  public findOriginalByValue<T extends DropdownItem>(items: T[], value: string): T | undefined {
+    for (const item of items) {
+      if (item.value === value) {
+        return item;
+      }
+      if (item.items) {
+        const found = this.findOriginalByValue(item.items as T[], value);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    return undefined;
+  }
+
   public getTreeWithDisabledInfo<T extends DropdownItem>(
     items: T[],
     isParentDisabled: boolean
@@ -95,33 +124,6 @@ export class DropdownProcessor {
       isExpanded: this.checkMatchInBranch(item, cleanQuery),
       items: item.items ? this.getTreeWithExpandedSearch(item.items, query) : undefined,
     }));
-  }
-
-  public findOriginalItem<T extends DropdownItem>(
-    items: DropdownItem[] | undefined,
-    target: T
-  ): T | undefined {
-    if (!items) {
-      return undefined;
-    }
-
-    for (const node of items) {
-      if (this.isSameItem(node, target)) {
-        return node as T;
-      }
-
-      const found = this.findOriginalItem(node.items, target);
-      if (found) {
-        return found;
-      }
-    }
-
-    return undefined;
-  }
-
-  public purgeInternalProps<T extends DropdownItem>(item: T): T {
-    const { isSelected, isExpanded, isDisabled, ...originalData } = item;
-    return originalData as T;
   }
 
   private isGroup(item: DropdownItem): boolean {
