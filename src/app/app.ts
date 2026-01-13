@@ -7,6 +7,7 @@ import { District } from '../shared/models/district';
 import { Area } from '../shared/models/area';
 import { DistrictWithAreas } from '../shared/models/district-with-areas';
 import { cities } from '../shared/cities-data';
+import { DropdownItem } from './dropdown/models/dropdown-item';
 
 type DistrictOrArea = DistrictWithAreas | Area;
 
@@ -21,7 +22,7 @@ type DistrictOrArea = DistrictWithAreas | Area;
 export class App {
   public readonly rawDistrictsList = signal<District[]>(districts);
 
-  public readonly districts = computed<District[]>(() => {
+  public readonly districts = computed<DropdownItem[]>(() => {
     return this.rawDistrictsList().map((district) => ({
       ...district,
       isSelected: true,
@@ -31,13 +32,13 @@ export class App {
   public readonly selectedDistricts = signal<District[] | null>(null);
   public readonly selectedAreas = signal<Area[] | null>(null);
 
-  public readonly districtsWithAreas = computed<DistrictWithAreas[]>(() => {
+  public readonly districtsWithAreas = computed<DropdownItem[]>(() => {
     const districtsWithAreas = appendAreasToDistricts(areas, this.rawDistrictsList());
     const selectedValues = this.getSelectedDistrictValues(this.selectedDistricts());
     return this.applyDistrictsAvailability(districtsWithAreas, selectedValues);
   });
 
-  public selectDistricts(districts: District | District[] | null): void {
+  public selectDistricts(districts: DropdownItem | DropdownItem[] | null): void {
     if (!districts || !Array.isArray(districts) || !districts.length) {
       this.selectedDistricts.set(null);
       return;
@@ -45,13 +46,13 @@ export class App {
     this.selectedDistricts.set(districts);
   }
 
-  public selectAreas(items: DistrictOrArea | DistrictOrArea[] | null): void {
+  public selectAreas(items: DropdownItem | DropdownItem[] | null): void {
     if (!items || !Array.isArray(items) || !items.length) {
       this.selectedAreas.set(null);
       return;
     }
     const areas = items.filter(this.isArea);
-    this.selectedAreas.set(areas as Area[]);
+    this.selectedAreas.set(areas);
   }
 
   private getSelectedDistrictValues(selection: District[] | null): string[] | null {
@@ -72,7 +73,7 @@ export class App {
     }));
   }
 
-  private isArea(item: DistrictOrArea): item is Area {
+  private isArea(item: DropdownItem): item is Area {
     return 'district' in item;
   }
 

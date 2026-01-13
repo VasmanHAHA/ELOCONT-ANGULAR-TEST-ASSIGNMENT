@@ -1,7 +1,7 @@
-import { DropdownItem } from "../../app/dropdown/models/dropdown-item";
 import { Area } from "./area";
 
-export interface DistrictWithAreas extends DropdownItem {
+export interface DistrictWithAreas {
   value: string;
+  label:string;
   items: Area[];
 }
