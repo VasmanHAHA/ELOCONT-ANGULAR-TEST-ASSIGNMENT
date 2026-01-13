@@ -1,0 +1,61 @@
+<div
+  #dropdownElement
+  class="dropdown"
+  tabindex="0"
+  role="combobox"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="store.isOpen()"
+  (keydown)="onKeyDown($event)"
+  (click)="controller.toggle(hasSearch())"
+  cdkOverlayOrigin
+  #trigger="cdkOverlayOrigin"
+>
+  <div class="dropdown-header">
+    <span>{{ viewContext.label() }}</span>
+    <span aria-hidden="true">{{ viewContext.isOpen() ? '▲' : '▼' }}</span>
+  </div>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayOpen]="store.isOpen()"
+  (backdropClick)="store.isOpen.set(false)"
+  [cdkConnectedOverlayHasBackdrop]="dismissable()"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  [cdkConnectedOverlayWidth]="'240px'"
+>
+  <div 
+    class="dropdown-panel" 
+    tabindex="-1" 
+    role="listbox"
+    (keydown)="onKeyDown($event)"
+  >
+    @if (hasSearch()) {
+    <div
+      class="search-container"
+      [class.focused]="viewContext.isSearchFocused()"
+      (click)="$event.stopPropagation()"
+    >
+      <input
+        #searchInput
+        type="text"
+        class="search-input"
+        role="searchbox"
+        placeholder="Поиск..."
+        [ngModel]="viewContext.searchQuery()"
+        (ngModelChange)="viewContext.updateSearch($event)"
+        (keydown)="onKeyDown($event)"
+      />
+    </div>
+    }
+
+    <div #viewport class="items-list-viewport">
+      @for (item of viewContext.filteredItems(); track item.value) {
+      <dropdown-node [item]="item" />
+      } @empty {
+      <div class="empty-results" role="presentation">Ничего не найдено</div>
+      }
+    </div>
+  </div>
+</ng-template>

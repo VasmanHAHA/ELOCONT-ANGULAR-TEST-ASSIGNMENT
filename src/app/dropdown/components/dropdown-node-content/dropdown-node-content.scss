@@ -1,0 +1,31 @@
+:host {
+    .node-content {
+        padding: 4px;
+
+        &:hover {
+            background-color: #ccc;
+            cursor: pointer;
+        }
+    }
+
+    .is-selected {
+        font-weight: bold;
+    }
+
+    .disabled {
+        background-color: #aaa;
+
+        &:hover {
+            background-color: #aaa;
+            cursor: default;
+        }
+    }
+
+    .disabled-group {
+        background-color: #aaa;
+    }
+
+    .focused {
+        background-color: #ccc;
+    }
+}

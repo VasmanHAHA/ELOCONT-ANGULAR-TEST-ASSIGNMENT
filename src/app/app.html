@@ -1,0 +1,27 @@
+<div class="dropdown-container">
+  <dropdown
+    (change)="selectDistricts($event)"
+    [items]="districts()"
+    [multipleSelect]="true"
+  />
+
+  <dropdown
+    (change)="selectAreas($event)"
+    [items]="districtsWithAreas()"
+    [multipleSelect]="true"
+    [hasSearch]="true"
+  />
+ <!-- демонстрация большей вложенности в dropdown -->
+  <dropdown
+    (change)="selectAriasInCities($event)"
+    [items]="cities()"
+    [multipleSelect]="true"
+    [hasSearch]="false"
+  />
+
+  
+</div>
+
+<hr />
+
+{{ selectedAreas() | json }}

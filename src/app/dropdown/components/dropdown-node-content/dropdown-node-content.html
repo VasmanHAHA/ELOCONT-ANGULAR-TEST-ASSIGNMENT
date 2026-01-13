@@ -1,0 +1,11 @@
+<div
+  class="node-content"
+  role="option"
+  [attr.aria-selected]="isSelected()"
+  [class.is-selected]="isSelected()"
+  [class.disabled-group]="isGroup() && isDisabled()"
+  [class.disabled]="!isGroup() && isDisabled()"
+  [class.focused]="isFocused()"
+>
+  <span aria-hidden="true">{{ arrowIcon() }}</span> {{ label() }}
+</div>

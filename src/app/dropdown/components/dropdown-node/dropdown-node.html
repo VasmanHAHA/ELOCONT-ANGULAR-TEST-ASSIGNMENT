@@ -1,0 +1,17 @@
+<dropdown-node-content
+  [label]="item().label"
+  [isGroup]="isGroup()"
+  [isDisabled]="!!item().isDisabled"
+  [isExpanded]="!!item().isExpanded"
+  [isSelected]="!!item().isSelected"
+  [isFocused]="store.isFocused(item())"
+  (click)="onHandleClick()"
+/>
+
+@if (isGroup() && item().isExpanded) {
+<div class="node-item">
+  @for (item of item().items; track item.value) {
+  <dropdown-node [item]="item" />
+  }
+</div>
+}
